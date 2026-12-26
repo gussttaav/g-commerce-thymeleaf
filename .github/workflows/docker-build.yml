@@ -68,6 +68,7 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/g-commerce-thymeleaf:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/g-commerce-thymeleaf:${{ github.sha }}
 
       - name: Update Docker Hub description
         uses: peter-evans/dockerhub-description@v3

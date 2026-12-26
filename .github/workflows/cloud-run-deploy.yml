@@ -1,0 +1,55 @@
+name: Deploy to Cloud Run
+
+# Deploys the image of each push to main to the service created in docs/CLOUD_RUN.md, and checks that it responds. It is
+# skipped until the repository variables of that guide are set.
+on:
+  workflow_run:
+    workflows: ["CI, Code Quality and Docker Build"]
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+  # Signs in to Google Cloud with a short-lived GitHub token, so no service account key is stored
+  id-token: write
+
+concurrency:
+  group: cloud-run-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      vars.GCP_PROJECT_ID != ''
+    env:
+      # The image of this commit in Docker Hub, through the Artifact Registry repository that fetches it
+      IMAGE: "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/dockerhub/\
+        ${{ secrets.DOCKERHUB_USERNAME }}/g-commerce-thymeleaf:${{ github.event.workflow_run.head_sha }}"
+      CLOUDSDK_CORE_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      CLOUDSDK_RUN_REGION: ${{ vars.GCP_REGION }}
+
+    steps:
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      # If the new version doesn't start, this step fails and the previous one keeps serving the requests
+      - name: Deploy the service
+        run: gcloud run services update g-commerce-thymeleaf --image "$IMAGE" --quiet
+
+      # The home page lists the products, so this checks the database too
+      - name: Check the home page
+        run: |
+          url=$(gcloud run services describe g-commerce-thymeleaf --format 'value(status.url)')
+          curl --fail --silent --show-error --output /dev/null \
+            --max-time 60 --retry 5 --retry-delay 10 --retry-all-errors "$url/"
