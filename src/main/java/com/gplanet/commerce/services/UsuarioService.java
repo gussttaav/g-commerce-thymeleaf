@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gplanet.commerce.configs.DemoProperties;
 import com.gplanet.commerce.dtos.usuario.ActualizacionUsuarioDTO;
 import com.gplanet.commerce.dtos.usuario.CambioPasswdDTO;
 import com.gplanet.commerce.dtos.usuario.UsuarioAdminDTO;
@@ -22,6 +23,7 @@ import com.gplanet.commerce.entities.Usuario;
 import com.gplanet.commerce.exceptions.EmailAlreadyExistsException;
 import com.gplanet.commerce.exceptions.InvalidPasswordException;
 import com.gplanet.commerce.exceptions.PasswordMismatchException;
+import com.gplanet.commerce.exceptions.ProtectedAccountException;
 import com.gplanet.commerce.exceptions.ResourceNotFoundException;
 import com.gplanet.commerce.repositories.UsuarioRepository;
 
@@ -46,6 +48,7 @@ public class UsuarioService {
   private final UsuarioMapper usuarioMapper;
   private final UsuarioRepository usuarioRepository;
   private final PasswordEncoder passwordEncoder;
+  private final DemoProperties demoProperties;
 
   /**
    * Registers a new user in the system.
@@ -106,6 +109,9 @@ public class UsuarioService {
         .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
     String nuevoEmail = perfilDTO.nuevoEmail();
+    if (!usuario.getEmail().equals(nuevoEmail)) {
+      checkNotProtected(usuario, "The email of the demo accounts can't be changed");
+    }
     if (!email.equals(nuevoEmail) && usuarioRepository.existsByEmail(nuevoEmail)) {
       log.warn("Updating profile failed, email already exists: {}", nuevoEmail);
       throw new EmailAlreadyExistsException(nuevoEmail);
@@ -135,6 +141,8 @@ public class UsuarioService {
     log.info("Password change attempt for user: {}", email);
     Usuario usuario = usuarioRepository.findByEmail(email)
         .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+
+    checkNotProtected(usuario, "The password of the demo accounts can't be changed");
 
     // Verify current password
     if (!passwordEncoder.matches(passwordDTO.getCurrentPassword(), usuario.getPassword())) {
@@ -208,6 +216,7 @@ public class UsuarioService {
     Usuario usuario = usuarioRepository.findById(userId)
         .orElseThrow(() -> new ResourceNotFoundException(
             "No existe ningún usuario con el ID proporcionado"));
+    checkNotProtected(usuario, "The role of the demo accounts can't be changed");
 
     usuario.setRol(
         usuario.getRol().equals(Usuario.Role.ADMIN)
@@ -232,5 +241,33 @@ public class UsuarioService {
     Usuario usuario = usuarioRepository.findByEmail(email)
         .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
     return usuarioMapper.toUsuarioResponseDTO(usuario);
+  }
+
+  /**
+   * Finds a user by ID.
+   * 
+   * @param userId ID of the user
+   * @return the user's information
+   * @throws ResourceNotFoundException if no user has that ID
+   */
+  public UsuarioResponseDTO buscarPorId(Long userId) {
+    return usuarioRepository.findById(userId)
+        .map(usuarioMapper::toUsuarioResponseDTO)
+        .orElseThrow(() -> new ResourceNotFoundException(
+            "No existe ningún usuario con el ID proporcionado"));
+  }
+
+  /**
+   * Rejects a change to one of the shared demo accounts.
+   * 
+   * @param usuario User that would be changed
+   * @param message Explanation of the change that is not allowed
+   * @throws ProtectedAccountException if the user is a protected demo account
+   */
+  private void checkNotProtected(Usuario usuario, String message) {
+    if (demoProperties.isProtectedAccount(usuario.getEmail())) {
+      log.warn("Rejected change to the demo account: {}", usuario.getEmail());
+      throw new ProtectedAccountException(message);
+    }
   }
 }

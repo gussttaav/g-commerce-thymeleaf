@@ -9,6 +9,11 @@
             "name": "admin.default.password",
             "type": "java.lang.String",
             "description": "Admin default password"
+        },
+        {
+            "name": "demo.protected-accounts",
+            "type": "java.util.List<java.lang.String>",
+            "description": "Emails of the shared demo accounts, whose email, password and role can't be changed"
         }
     ]
 }

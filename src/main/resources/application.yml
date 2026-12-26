@@ -12,3 +12,31 @@ admin:
   default:
     email: ${ADMIN_EMAIL:admin@example.com}
     password: ${ADMIN_PASSWORD:Admin123!}
+
+# Public demo: emails of the shared accounts whose email, password and role can't be changed (none by default)
+demo:
+  protected-accounts: ${DEMO_PROTECTED_ACCOUNTS:}
+
+---
+# Serverless container platforms such as Google Cloud Run, with an external MySQL that requires TLS. The platform ends
+# the HTTPS connections. Sessions are kept in memory, so run a single instance.
+spring:
+  config:
+    activate:
+      on-profile: cloud
+  datasource:
+    # MYSQL_HOST includes the port
+    url: jdbc:mysql://${MYSQL_HOST}/shopping?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&sslMode=VERIFY_IDENTITY
+    hikari:
+      # Few connections, and none kept open while idle, so a serverless database can scale to zero too
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000
+      max-lifetime: 300000
+server:
+  port: ${PORT:8080}
+  # Redirects and secure cookies depend on the X-Forwarded-Proto header that the proxy sets
+  forward-headers-strategy: native
+logging:
+  # Console only: files written in these containers use up their memory and are lost with them
+  config: classpath:logback-cloud.xml

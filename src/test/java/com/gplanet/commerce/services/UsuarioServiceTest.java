@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.gplanet.commerce.configs.DemoProperties;
 import com.gplanet.commerce.dtos.usuario.ActualizacionUsuarioDTO;
 import com.gplanet.commerce.dtos.usuario.CambioPasswdDTO;
 import com.gplanet.commerce.dtos.usuario.UsuarioAdminDTO;
@@ -30,6 +32,7 @@ import com.gplanet.commerce.entities.Usuario;
 import com.gplanet.commerce.exceptions.EmailAlreadyExistsException;
 import com.gplanet.commerce.exceptions.InvalidPasswordException;
 import com.gplanet.commerce.exceptions.PasswordMismatchException;
+import com.gplanet.commerce.exceptions.ProtectedAccountException;
 import com.gplanet.commerce.exceptions.ResourceNotFoundException;
 import com.gplanet.commerce.repositories.UsuarioRepository;
 
@@ -46,6 +49,9 @@ public class UsuarioServiceTest {
 
   @Mock
   private PasswordEncoder passwordEncoder;
+
+  @Spy
+  private DemoProperties demoProperties = new DemoProperties();
 
   @InjectMocks
   private UsuarioService usuarioService;
@@ -403,5 +409,51 @@ public class UsuarioServiceTest {
     });
     verify(usuarioRepository).findByEmail("nonexistent@example.com");
     verify(usuarioMapper, never()).toUsuarioResponseDTO(any(Usuario.class));
+  }
+
+  @Test
+  void actualizarPerfil_ConEmailDeCuentaProtegida_LanzaExcepcion() {
+    demoProperties.setProtectedAccounts(List.of("TEST@example.com"));
+    when(usuarioRepository.findByEmail(anyString())).thenReturn(Optional.of(usuario));
+
+    assertThrows(ProtectedAccountException.class,
+        () -> usuarioService.actualizarPerfil("test@example.com", actualizacionUsuarioDTO));
+
+    assertEquals("test@example.com", usuario.getEmail());
+    verify(usuarioRepository, never()).save(any(Usuario.class));
+  }
+
+  @Test
+  void actualizarPerfil_ConSoloNombreDeCuentaProtegida_ActualizaNombre() {
+    demoProperties.setProtectedAccounts(List.of("test@example.com"));
+    when(usuarioRepository.findByEmail(anyString())).thenReturn(Optional.of(usuario));
+
+    usuarioService.actualizarPerfil("test@example.com",
+        new ActualizacionUsuarioDTO("Updated Name", "test@example.com"));
+
+    assertEquals("Updated Name", usuario.getNombre());
+    verify(usuarioRepository).save(usuario);
+  }
+
+  @Test
+  void changePassword_ConCuentaProtegida_LanzaExcepcion() {
+    demoProperties.setProtectedAccounts(List.of("test@example.com"));
+    when(usuarioRepository.findByEmail(anyString())).thenReturn(Optional.of(usuario));
+
+    assertThrows(ProtectedAccountException.class,
+        () -> usuarioService.changePassword("test@example.com", cambioPasswdDTO));
+
+    verify(usuarioRepository, never()).save(any(Usuario.class));
+  }
+
+  @Test
+  void cambiarRol_ConCuentaProtegida_LanzaExcepcion() {
+    demoProperties.setProtectedAccounts(List.of("test@example.com"));
+    when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
+
+    assertThrows(ProtectedAccountException.class, () -> usuarioService.cambiarRol(1L));
+
+    assertEquals(Usuario.Role.USER, usuario.getRol());
+    verify(usuarioRepository, never()).save(any(Usuario.class));
   }
 }

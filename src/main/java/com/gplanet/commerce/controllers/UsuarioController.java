@@ -24,6 +24,7 @@ import com.gplanet.commerce.entities.Usuario;
 import com.gplanet.commerce.exceptions.EmailAlreadyExistsException;
 import com.gplanet.commerce.exceptions.InvalidPasswordException;
 import com.gplanet.commerce.exceptions.PasswordMismatchException;
+import com.gplanet.commerce.exceptions.ProtectedAccountException;
 import com.gplanet.commerce.exceptions.ResourceNotFoundException;
 import com.gplanet.commerce.services.UsuarioService;
 import com.gplanet.commerce.utilities.ToastUtil;
@@ -175,6 +176,8 @@ public class UsuarioController {
     } catch (EmailAlreadyExistsException e) {
       log.error("Error updating profile - Email already exists for user: {}", authentication.getName(), e);
       ToastUtil.error(model, e.getMessage());
+    } catch (ProtectedAccountException e) {
+      ToastUtil.error(model, e.getMessage());
     }
 
     return "usuarios/perfil";
@@ -226,6 +229,8 @@ public class UsuarioController {
       ToastUtil.success(model, "Password changed successfully");
     } catch (InvalidPasswordException | PasswordMismatchException e) {
       log.error("Error changing password for user: {}", authentication.getName(), e);
+      ToastUtil.error(model, e.getMessage());
+    } catch (ProtectedAccountException e) {
       ToastUtil.error(model, e.getMessage());
     }
 
@@ -314,6 +319,11 @@ public class UsuarioController {
       log.info("Role successfully changed for user ID: {}", id);
       model.addAttribute("usuario", updatedUser);
       ToastUtil.success(model, "User role updated successfully");
+      return "usuarios/lista-usuario-row :: usuario-row";
+    } catch (ProtectedAccountException e) {
+      // The response replaces the row of the table, so it has to be the unchanged user
+      model.addAttribute("usuario", usuarioService.buscarPorId(id));
+      ToastUtil.error(model, e.getMessage());
       return "usuarios/lista-usuario-row :: usuario-row";
     } catch (ResourceNotFoundException e) {
       log.error("Error changing role - User not found with ID: {}", id, e);
