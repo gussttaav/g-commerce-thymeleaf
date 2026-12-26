@@ -105,6 +105,8 @@ The application includes a comprehensive logging system designed for production 
 | `MYSQL_USER` | Database user | - | Yes |
 | `MYSQL_PASSWORD` | Database password | - | Yes |
 | `MYSQL_HOST` | Database host name and port | localhost:3306 | No |
+| `DEMO_PROTECTED_ACCOUNTS` | Comma-separated emails of shared demo accounts whose email, password and role can't be changed | - | No |
+| `SPRING_PROFILES_ACTIVE` | `cloud` for serverless platforms such as Cloud Run: TLS to MySQL, `$PORT`, proxy headers and console-only logs | - | No |
 
 ### Logging Configuration
 | Variable | Description | Default | Required |
