@@ -9,6 +9,18 @@ A full-stack e-commerce web application built with **Spring Boot**, **Thymeleaf*
 This project is based on the original [G-commerce backend api](https://github.com/gussttaav/g-commerce-springboot-api) and [G-commerce frontend](https://github.com/gussttaav/g-commerce-front-web-no-framework) projects, combining them into a unified application.
 
 
+## 🌐 Live Demo
+
+A live demo of this application is available at:
+
+👉 [G-Commerce Thymeleaf Demo](https://g-commerce-thymeleaf-735961098680.europe-west1.run.app/)
+
+Sign in as `john@example.com` to buy products, or as `admin@example.com` to manage products and users. The passwords are in the [demo accounts](https://g-commerce-api-docs.vercel.app/introduction/#demo-accounts) of the API documentation. You can also register your own account.
+
+**⚠️ Note:**  
+The demo runs on Google Cloud Run ([deployment guide](docs/CLOUD_RUN.md)) and stops when nobody uses it, so the first page can take about 20 seconds to load. It shares its data with the [API demo](https://github.com/gussttaav/g-commerce-springboot-api), and everything is restored every day at 03:00 UTC. It is for educational purposes only, so please don't enter real personal data.
+
+
 ## 🚀 Features
 
 - **User Management**
@@ -314,16 +326,6 @@ Both Checkstyle and PMD are integrated into the Maven build lifecycle and will c
 - CSRF protection for form submissions
 - Input validation
 - Secure password storage with BCrypt
-
-
-## 🌐 Live Demo
-
-A live demo of this application is available at:
-
-👉 [G-Commerce Thymeleaf Demo](https://g-commerce-thymeleaf-735961098680.europe-west1.run.app/)
-
-**⚠️ Note:**  
-The demo runs on Google Cloud Run ([deployment guide](docs/CLOUD_RUN.md)) and stops when nobody uses it, so the first page can take about 20 seconds to load. It shares its data with the [API demo](https://github.com/gussttaav/g-commerce-springboot-api), and everything is restored every day at 03:00 UTC. It is for educational purposes only, so please don't enter real personal data.
 
 
 ## 📄 License
