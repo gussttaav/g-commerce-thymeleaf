@@ -2,7 +2,7 @@
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/gussttaav/g-commerce-thymeleaf/docker-build.yml?branch=main)](https://github.com/gussttaav/g-commerce-thymeleaf/actions)
 [![Docker Image](https://img.shields.io/docker/pulls/gussttaav/g-commerce-thymeleaf)](https://hub.docker.com/r/gussttaav/g-commerce-thymeleaf)
-[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen)](https://g-commerce.duckdns.org:8444/)
+[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen)](https://g-commerce-thymeleaf-735961098680.europe-west1.run.app/)
 
 A full-stack e-commerce web application built with **Spring Boot**, **Thymeleaf**, and **HTMX**. This project combines backend services and frontend presentation in a single monolithic application, providing a seamless user experience without the need for a separate frontend application.
 
@@ -320,10 +320,10 @@ Both Checkstyle and PMD are integrated into the Maven build lifecycle and will c
 
 A live demo of this application is available at:
 
-👉 [G-Commerce Thymeleaf Demo](https://g-commerce.duckdns.org:8444/)
+👉 [G-Commerce Thymeleaf Demo](https://g-commerce-thymeleaf-735961098680.europe-west1.run.app/)
 
 **⚠️ Note:**  
-The demo runs as a Docker container on an AWS EC2 instance. It is for educational purposes only, so please don't enter real personal data.
+The demo runs on Google Cloud Run ([deployment guide](docs/CLOUD_RUN.md)) and stops when nobody uses it, so the first page can take about 20 seconds to load. It shares its data with the [API demo](https://github.com/gussttaav/g-commerce-springboot-api), and everything is restored every day at 03:00 UTC. It is for educational purposes only, so please don't enter real personal data.
 
 
 ## 📄 License
