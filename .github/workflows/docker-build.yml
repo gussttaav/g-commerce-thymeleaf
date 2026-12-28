@@ -8,6 +8,8 @@ on:
       - '**.md'
       - '.gitignore'
       - 'LICENSE'
+  # To publish a change of DOCKER.md on Docker Hub, because a push that only changes .md files doesn't run this
+  workflow_dispatch:
 
 jobs:
   test-and-analyze:
